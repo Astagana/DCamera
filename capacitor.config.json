@@ -1,0 +1,7 @@
+{
+  "appId": "com.dias.kameralive",
+  "appName": "Kamera Live",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "android": { "allowMixedContent": false }
+}
