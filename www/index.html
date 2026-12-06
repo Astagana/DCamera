@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kamera">
+<title>Kamera</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app" data-mode="photo" data-live="on">
+  <div id="probe" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <button id="btnFlash" class="icon-btn" aria-label="Flash">
+      <svg viewBox="0 0 24 24"><path d="M13 2 5.5 13.5H11L10 22l8.5-11.5H13z"/><path class="slash" d="M4 4l16 16"/></svg>
+    </button>
+    <button id="btnMore" class="icon-btn" aria-label="Pengaturan kamera" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+    <button id="btnLive" class="icon-btn" aria-label="Live Photo">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.6" stroke-dasharray="1.7 2.3"/><path class="slash" d="M4 4l16 16"/></svg>
+    </button>
+  </header>
+
+  <div id="options" class="options" role="group" aria-label="Pengaturan">
+    <button id="optTimer" class="opt">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>
+      <span>Timer</span><b id="optTimerVal">Mati</b>
+    </button>
+    <button id="optGrid" class="opt">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>
+      <span>Garis bantu</span><b id="optGridVal">Mati</b>
+    </button>
+    <button id="optSound" class="opt">
+      <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>
+      <span>Suara</span><b id="optSoundVal">Nyala</b>
+    </button>
+  </div>
+
+  <div id="viewfinder" class="viewfinder">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="grid-lines" id="gridLines"></div>
+    <div id="focus" class="focus"><i class="ev"><u></u></i></div>
+    <div id="liveBadge" class="live-badge">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.6" stroke-dasharray="1.7 2.3"/></svg>
+      <span>LIVE</span>
+    </div>
+    <div id="recBadge" class="rec-badge"><i></i><span id="recTime">00:00</span></div>
+    <div id="countdown" class="countdown"></div>
+    <div id="blink" class="blink"></div>
+  </div>
+
+  <section id="controls" class="controls">
+    <div id="zoom" class="zoom"></div>
+    <div id="modes" class="modes">
+      <div id="modesTrack" class="modes-track">
+        <button data-mode="video">VIDEO</button>
+        <button data-mode="photo" class="active">FOTO</button>
+        <button data-mode="square">PERSEGI</button>
+      </div>
+    </div>
+    <div class="shutter-row">
+      <button id="thumb" class="thumb" aria-label="Buka galeri"></button>
+      <button id="shutter" class="shutter" aria-label="Ambil foto"><span></span></button>
+      <button id="flip" class="flip" aria-label="Balik kamera">
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section id="gallery" class="gallery" aria-label="Galeri">
+    <div class="g-head"><h1>Galeri</h1><button id="gDone" class="g-done">Selesai</button></div>
+    <div class="g-scroll">
+      <div id="gGrid" class="g-grid"></div>
+      <div id="gEmpty" class="g-empty"><b>Belum ada foto</b><span>Foto dan video yang kamu ambil tersimpan di sini.</span></div>
+      <div id="gCount" class="g-count"></div>
+    </div>
+  </section>
+
+  <section id="viewer" class="viewer" aria-label="Penampil">
+    <header class="v-top">
+      <button id="vBack" class="icon-btn" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="v-title"><b id="vDate"></b><span id="vTime"></span></div>
+      <button id="vLive" class="live-pill">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.6" stroke-dasharray="1.7 2.3"/></svg>LIVE
+      </button>
+    </header>
+    <div id="vStage" class="v-stage"></div>
+    <footer class="v-bar">
+      <button id="vShare" aria-label="Bagikan"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 11.5v8h14v-8"/></svg></button>
+      <button id="vDownload" aria-label="Simpan ke perangkat"><svg viewBox="0 0 24 24"><path d="M12 3.5V15M7.5 11 12 15.5 16.5 11"/><path d="M5 19.5h14"/></svg></button>
+      <button id="vDelete" aria-label="Hapus"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></svg></button>
+    </footer>
+  </section>
+
+  <div id="sheet" class="sheet">
+    <div class="sheet-box">
+      <button id="sheetOk" class="danger">Hapus</button>
+      <button id="sheetNo">Batal</button>
+    </div>
+  </div>
+
+  <div id="permission" class="permission">
+    <div class="perm-card">
+      <svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>
+      <h2 id="permTitle">Kamera belum aktif</h2>
+      <p id="permText"></p>
+      <button id="permRetry">Coba lagi</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="screenFlash" class="screen-flash"></div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
