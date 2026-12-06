@@ -1,0 +1,40 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Mirror Maven Central (hindari error 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'GRADLE'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def swap = { repo ->
+            if (repo instanceof MavenArtifactRepository && repo.url.toString().contains('repo.maven.apache.org')) {
+              repo.url = mirror
+            }
+          }
+          allprojects {
+            buildscript.repositories.all(swap)
+            repositories.all(swap)
+          }
+          GRADLE
+      - run: npm install
+      - run: npm run android:add
+      - name: Build APK (ulang sampai 3 kali)
+        run: npm run apk || (sleep 20 && npm run apk) || (sleep 40 && npm run apk)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kamera-live-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
